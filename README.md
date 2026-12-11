@@ -53,12 +53,26 @@ I cinque TODO sono concentrati nella gestione del bilanciamento; inserimento BST
 
 ### Rotazioni: corrispondenza tra teoria e codice
 
+Le sigle SS, DS, DD e SD seguono la convenzione delle slide
+teoriche di ASDL: indicano la direzione del percorso di inserimento
+che ha provocato lo sbilanciamento.
+
 | Caso | Situazione | Intervento |
 |---|---|---|
 | **SS / LL** | `bf(x)>1` e figlio sinistro non sbilanciato a destra | `rotateRight(x)` |
-| **SD / LR** | `bf(x)>1` e figlio sinistro sbilanciato a destra | `rotateLeft(x.left)`, poi `rotateRight(x)` |
+| **DS / LR** | `bf(x)>1` e figlio sinistro sbilanciato a destra | `rotateLeft(x.left)`, poi `rotateRight(x)` |
 | **DD / RR** | `bf(x)<-1` e figlio destro non sbilanciato a sinistra | `rotateLeft(x)` |
-| **DS / RL** | `bf(x)<-1` e figlio destro sbilanciato a sinistra | `rotateRight(x.right)`, poi `rotateLeft(x)` |
+| **SD / RL** | `bf(x)<-1` e figlio destro sbilanciato a sinistra | `rotateRight(x.right)`, poi `rotateLeft(x)` |
+
+I casi SS e DD richiedono una rotazione semplice.
+I casi DS e SD richiedono due rotazioni semplici successive.
+
+Le lettere DS e SD descrivono il percorso di inserimento,
+non l'ordine delle rotazioni.
+
+Le dispense teoriche mostrano direttamente la riorganizzazione
+finale dei nodi; nell'esercitazione tale risultato si ottiene
+componendo le due operazioni primitive rotateLeft e rotateRight.
 
 Per una rotazione occorre collegare la nuova radice del sottoalbero al vecchio padre, aggiornare l'eventuale `root` esterno, non perdere il sottoalbero intermedio e aggiornare le altezze **prima del nodo che scende, poi del nodo che sale**. `rebalanceFrom` deve quindi continuare la risalita dall'antenato corretto.
 
@@ -71,7 +85,11 @@ Per una rotazione occorre collegare la nuova radice del sottoalbero al vecchio p
 3. Implementare prima `getBalanceFactor()` e `updateHeight()`.
 4. Implementare `rotateLeft()` e `rotateRight()`, controllando i riferimenti `parent` e il caso in cui ruota la radice dell'intero albero.
 5. Implementare `rebalanceFrom()`, distinguendo le rotazioni semplici e doppie.
-6. Verificare le sequenze classiche di tre inserimenti: `30,20,10` (SS), `10,20,30` (DD), `30,10,20` (SD), `10,30,20` (DS).
+6. Verificare le sequenze classiche di tre inserimenti:
+   - `30,20,10` (SS / LL);
+   - `10,20,30` (DD / RR);
+   - `30,10,20` (DS / LR);
+   - `10,30,20` (SD / RL).
 7. Eseguire i test di ribilanciamento a profondità maggiore, duplicati, altezze, insert ordinati e casuali. Nessun `TODO` deve restare nella classe consegnata.
 
 ## Test, compilazione e documentazione

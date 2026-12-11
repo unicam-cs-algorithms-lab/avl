@@ -194,22 +194,40 @@ public class AVLTree<E extends Comparable<E>> {
     /**
      * TODO AVL 1 - Risalire e ribilanciare dopo un inserimento.
      *
-     * <p>Per ogni nodo del percorso: aggiornare l'altezza, leggere il fattore
-     * di bilanciamento e applicare i casi SS/SD/DD/DS.
-     * Convenzione: {@code bf = height(left) - height(right)}.
-     *<ul>
-     *<li>{@code bf > 1}: se il figlio sinistro ha bf negativo,
-     *    rotarlo prima a sinistra; poi ruotare il nodo a destra.</li>
-     *<li>{@code bf < -1}: se il figlio destro ha bf positivo,
-     *    rotarlo prima a destra; poi ruotare il nodo a sinistra.</li>
-     *</ul>
+     * <p>Per ogni nodo del percorso: aggiornare l'altezza,
+     * leggere il fattore di bilanciamento e ripristinare,
+     * se necessario, l'invariante AVL.
      *
-     * <p>La risalita prosegue dal padre della nuova radice del sottoalbero
-     * ruotato. Le rotazioni devono aggiornare le altezze coinvolte.
+     * <p>Convenzione:
+     * {@code bf = height(left) - height(right)}.
+     *
+     * <p>Le configurazioni seguono la nomenclatura delle
+     * slide teoriche di ASDL:
+     * <ul>
+     *   <li>SS (LL): sbilanciamento a sinistra, con figlio
+     *       sinistro non sbilanciato a destra;</li>
+     *   <li>DS (LR): sbilanciamento a sinistra, con figlio
+     *       sinistro sbilanciato a destra;</li>
+     *   <li>DD (RR): sbilanciamento a destra, con figlio
+     *       destro non sbilanciato a sinistra;</li>
+     *   <li>SD (RL): sbilanciamento a destra, con figlio
+     *       destro sbilanciato a sinistra.</li>
+     * </ul>
+     *
+     * <p>Le configurazioni SS e DD richiedono una rotazione
+     * semplice; DS e SD una composizione di due rotazioni.
+     * La risalita prosegue dal padre della nuova radice del
+     * sottoalbero ruotato.
+     *
+     * <p>Le rotazioni devono preservare l'ordinamento BST,
+     * aggiornare i collegamenti padre-figlio e mantenere
+     * coerenti le altezze memorizzate.
+     *
      * @param start padre della foglia appena inserita
      */
     private void rebalanceFrom(AVLTreeNode start) {
-            // TODO implementare: seguire la ricorrenza e le invarianti nella Javadoc.
+        // TODO: implementare il metodo rispettando il contratto
+        // e le invarianti strutturali descritti nella Javadoc.
             throw new UnsupportedOperationException("TODO rebalanceFrom");
         }
 

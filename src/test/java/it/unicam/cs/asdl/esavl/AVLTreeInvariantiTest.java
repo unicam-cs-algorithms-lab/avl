@@ -21,11 +21,12 @@ class AVLTreeInvariantiTest {
      * I quattro casi sono i quattro percorsi critici descritti a teoria;
      * ogni rotazione deve ripristinare sia l'altezza sia i riferimenti parent.
      */
-    @Test void quattroRotazioniFondamentali() {
-        verifyRotation(new int[] {30, 20, 10}); // SS: destra
-        verifyRotation(new int[] {10, 20, 30}); // DD: sinistra
-        verifyRotation(new int[] {30, 10, 20}); // SD: sinistra poi destra
-        verifyRotation(new int[] {10, 30, 20}); // DS: destra poi sinistra
+    @Test
+    void quattroRotazioniFondamentali() {
+        verifyRotation(new int[] {30, 20, 10}); // SS (LL): destra
+        verifyRotation(new int[] {10, 20, 30}); // DD (RR): sinistra
+        verifyRotation(new int[] {30, 10, 20}); // DS (LR): sinistra poi destra
+        verifyRotation(new int[] {10, 30, 20}); // SD (RL): destra poi sinistra
     }
 
     private void verifyRotation(int[] keys) {

@@ -64,7 +64,7 @@ class AVLTreeTest {
         assertEquals(Integer.valueOf(30), t.getRoot().getRight().getEl());
     }
 
-    /** Il caso LR (SD) richiede due rotazioni: sinistra poi destra. */
+    /** Il caso DS (LR) richiede due rotazioni: sinistra poi destra. */
     @Test
     public void testLRRotation() {
         AVLTree<Integer> t = new AVLTree<Integer>();
@@ -77,7 +77,7 @@ class AVLTreeTest {
         assertEquals(Integer.valueOf(30), t.getRoot().getRight().getEl());
     }
 
-    /** Il caso RL (DS) richiede due rotazioni: destra poi sinistra. */
+    /** Il caso SD (RL) richiede due rotazioni: destra poi sinistra. */
     @Test
     public void testRLRotation() {
         AVLTree<Integer> t = new AVLTree<Integer>();
