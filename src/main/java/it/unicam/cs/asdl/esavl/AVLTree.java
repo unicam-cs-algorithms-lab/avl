@@ -223,6 +223,12 @@ public class AVLTree<E extends Comparable<E>> {
      * aggiornare i collegamenti padre-figlio e mantenere
      * coerenti le altezze memorizzate.
      *
+     * <p>Dopo un inserimento, il primo ribilanciamento ripristina
+     * l'altezza che il sottoalbero aveva prima dell'inserimento: da quel
+     * punto non sono necessarie ulteriori rotazioni. In questa
+     * esercitazione, per semplicità, si può comunque proseguire la
+     * risalita fino alla radice, aggiornando e verificando le altezze.
+     *
      * @param start padre della foglia appena inserita
      */
     private void rebalanceFrom(AVLTreeNode start) {
