@@ -57,12 +57,16 @@ Le sigle SS, DS, DD e SD seguono la convenzione delle slide
 teoriche di ASDL: indicano la direzione del percorso di inserimento
 che ha provocato lo sbilanciamento.
 
-| Caso | Situazione | Intervento |
-|---|---|---|
-| **SS / LL** | `bf(x)>1` e figlio sinistro non sbilanciato a destra | `rotateRight(x)` |
-| **DS / LR** | `bf(x)>1` e figlio sinistro sbilanciato a destra | `rotateLeft(x.left)`, poi `rotateRight(x)` |
-| **DD / RR** | `bf(x)<-1` e figlio destro non sbilanciato a sinistra | `rotateLeft(x)` |
-| **SD / RL** | `bf(x)<-1` e figlio destro sbilanciato a sinistra | `rotateRight(x.right)`, poi `rotateLeft(x)` |
+| Caso | Condizione sul nodo `x` | Condizione sul figlio | Rotazioni |
+|---|---|---|---|
+| **SS / LL** | `bf(x) > 1` | `bf(x.left) >= 0` | `rotateRight(x)` |
+| **DS / LR** | `bf(x) > 1` | `bf(x.left) < 0` | `rotateLeft(x.left)`, poi `rotateRight(x)` |
+| **DD / RR** | `bf(x) < -1` | `bf(x.right) <= 0` | `rotateLeft(x)` |
+| **SD / RL** | `bf(x) < -1` | `bf(x.right) > 0` | `rotateRight(x.right)`, poi `rotateLeft(x)` |
+
+Le condizioni sul figlio servono a determinare da quale lato il suo sottoalbero è più alto. Non implicano necessariamente che il figlio sia sbilanciato secondo la definizione AVL: un fattore pari a \(+1\) o \(-1\) è ancora ammissibile.
+
+Nel caso del ribilanciamento successivo a un inserimento, considerando il primo antenato che diventa sbilanciato, il fattore del figlio interessato è \(+1\) oppure \(-1\). I casi con fattore del figlio uguale a zero sono inclusi nelle condizioni del codice per generalità, ma non si verificano in questa situazione.
 
 I casi SS e DD richiedono una rotazione semplice.
 I casi DS e SD richiedono due rotazioni semplici successive.

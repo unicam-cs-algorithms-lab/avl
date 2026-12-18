@@ -360,35 +360,170 @@ public class AVLTree<E extends Comparable<E>> {
         private int h(AVLTreeNode node) { return node == null ? -1 : node.height; }
 
         /**
-         * Verifica profonda dell'AVL, ricostruendo l'altezza dal basso.
-         * Questa verifica è O(n), non è usata nelle operazioni ordinarie.
+         * Verifica ricorsivamente che il sottoalbero radicato in questo nodo
+         * rispetti tutti gli invarianti di un albero AVL.
+         *
+         * <p><b>Verifica dell'ordinamento BST.</b>
+         * I parametri {@code lowerBound} e {@code upperBound} rappresentano
+         * i limiti esclusivi entro cui deve trovarsi la chiave del nodo corrente.
+         * Non sono necessariamente chiavi presenti nel sottoalbero, ma vincoli
+         * derivanti dagli antenati attraversati durante la ricorsione.
+         *
+         * <p>Un limite {@code null} indica l'assenza del relativo vincolo:
+         * <ul>
+         *   <li>{@code lowerBound == null}: nessun limite inferiore;</li>
+         *   <li>{@code upperBound == null}: nessun limite superiore.</li>
+         * </ul>
+         *
+         * <p>La verifica dell'intero albero inizia dalla radice con
+         * {@code root.checkAVL(null, null)}, perché la radice non ha
+         * antenati che impongano limiti alla sua chiave.
+         *
+         * <p>Durante la discesa ricorsiva:
+         * <ul>
+         *   <li>nel sottoalbero sinistro, la chiave del nodo corrente diventa
+         *       il nuovo limite superiore:
+         *       {@code left.checkAVL(lowerBound, el)};</li>
+         *   <li>nel sottoalbero destro, la chiave del nodo corrente diventa
+         *       il nuovo limite inferiore:
+         *       {@code right.checkAVL(el, upperBound)}.</li>
+         * </ul>
+         *
+         * <p>In questo modo si verifica l'ordinamento rispetto a tutti
+         * gli antenati, non soltanto rispetto al padre diretto.
+         *
+         * <p><b>Verifica bottom-up.</b>
+         * Ogni chiamata ricorsiva restituisce un oggetto {@link Check}
+         * contenente:
+         * <ul>
+         *   <li>{@code ok}: indica se il sottoalbero rispetta tutti
+         *       gli invarianti;</li>
+         *   <li>{@code height}: altezza effettiva del sottoalbero,
+         *       ricostruita ricorsivamente.</li>
+         * </ul>
+         *
+         * <p>Le altezze effettive dei figli sono utilizzate per verificare
+         * il bilanciamento AVL e la correttezza del campo {@code height}
+         * memorizzato nel nodo corrente. Non ci si affida quindi alle
+         * altezze memorizzate nei figli, perché anch'esse devono essere
+         * verificate.
+         *
+         * <p><b>Invarianti controllati:</b>
+         * <ol>
+         *   <li>ordinamento BST rispetto ai limiti ereditati dagli antenati;</li>
+         *   <li>contatore delle occorrenze {@code count} strettamente positivo;</li>
+         *   <li>coerenza dei riferimenti {@code parent} dei figli;</li>
+         *   <li>differenza tra le altezze dei figli non superiore a 1
+         *       in valore assoluto;</li>
+         *   <li>coerenza dell'altezza memorizzata nel nodo con quella
+         *       effettivamente calcolata.</li>
+         * </ol>
+         *
+         * <p>La verifica termina anticipatamente quando viene individuata
+         * una violazione di un invariante.
+         *
+         * <p>La complessità temporale è {@code O(n)} nel caso peggiore,
+         * perché ogni nodo viene visitato al massimo una volta.
+         * Lo spazio ausiliario è {@code O(h)} per lo stack ricorsivo.
+         * Il metodo è destinato alla verifica e ai test, non viene
+         * utilizzato nelle normali operazioni di inserimento.
+         *
+         * @param lowerBound limite inferiore esclusivo della chiave,
+         *                   oppure {@code null} se assente
+         * @param upperBound limite superiore esclusivo della chiave,
+         *                   oppure {@code null} se assente
+         * @return un oggetto {@link Check} contenente la validità
+         *         del sottoalbero e la sua altezza effettiva
          */
-        private Check checkAVL(E min, E max) {
-            if ((min != null && el.compareTo(min) <= 0)
-                    || (max != null && el.compareTo(max) >= 0)
-                    || count <= 0) return new Check(false, -1);
-            int hl = -1, hr = -1;
+        private Check checkAVL(E lowerBound, E upperBound) {
+
+            // La chiave deve appartenere all'intervallo aperto
+            // (lowerBound, upperBound), quando i limiti sono presenti.
+            // Ogni nodo deve rappresentare almeno un'occorrenza.
+            if ((lowerBound != null && el.compareTo(lowerBound) <= 0)
+                    || (upperBound != null && el.compareTo(upperBound) >= 0)
+                    || count <= 0) {
+                return new Check(false, -1);
+            }
+
+            // Convenzione: l'albero vuoto ha altezza -1.
+            // Se un figlio non esiste, la sua altezza rimane -1.
+            int hl = -1;
+            int hr = -1;
+
+            // Verifica ricorsiva del sottoalbero sinistro.
+            // La chiave corrente diventa il nuovo limite superiore.
             if (left != null) {
-                if (left.parent != this) return new Check(false, -1);
-                Check c = left.checkAVL(min, el);
-                if (!c.ok) return c;
+                if (left.parent != this) {
+                    return new Check(false, -1);
+                }
+
+                Check c = left.checkAVL(lowerBound, el);
+
+                // Se il sottoalbero sinistro non è valido,
+                // l'intero sottoalbero corrente non può esserlo.
+                if (!c.ok) {
+                    return c;
+                }
+
                 hl = c.height;
             }
+
+            // Verifica ricorsiva del sottoalbero destro.
+            // La chiave corrente diventa il nuovo limite inferiore.
             if (right != null) {
-                if (right.parent != this) return new Check(false, -1);
-                Check c = right.checkAVL(el, max);
-                if (!c.ok) return c;
+                if (right.parent != this) {
+                    return new Check(false, -1);
+                }
+
+                Check c = right.checkAVL(el, upperBound);
+
+                if (!c.ok) {
+                    return c;
+                }
+
                 hr = c.height;
             }
+
+            // Ricostruzione dell'altezza effettiva del sottoalbero
+            // usando le altezze verificate dei due figli.
             int expected = 1 + Math.max(hl, hr);
-            return new Check(Math.abs(hl - hr) <= 1 && height == expected, expected);
+
+            // Controlliamo sia il bilanciamento AVL sia la
+            // correttezza dell'altezza memorizzata nel nodo.
+            boolean balanced = Math.abs(hl - hr) <= 1;
+            boolean correctHeight = height == expected;
+
+            return new Check(balanced && correctHeight, expected);
         }
     }
 
-    /** Risultato ausiliario della verifica: validità e altezza effettiva. */
+    /**
+     * Risultato della verifica ricorsiva di un sottoalbero AVL.
+     *
+     * <p>Permette di restituire contemporaneamente due informazioni:
+     * la validità del sottoalbero e la sua altezza effettiva.
+     *
+     * <p>Il campo {@code height} non è letto dal nodo verificato,
+     * ma è ricostruito a partire dalle altezze dei suoi figli.
+     * Questo consente al nodo padre di controllare il proprio
+     * bilanciamento senza visitare nuovamente i sottoalberi.
+     *
+     * <p>Quando {@code ok} è {@code false}, il valore di
+     * {@code height} non deve essere utilizzato: può essere
+     * un valore convenzionale, come {@code -1}.
+     */
     private static class Check {
+
+        /** Indica se tutti gli invarianti verificati sono soddisfatti. */
         final boolean ok;
+
+        /** Altezza effettiva del sottoalbero, significativa se ok è true. */
         final int height;
-        Check(boolean ok, int height) { this.ok = ok; this.height = height; }
+
+        Check(boolean ok, int height) {
+            this.ok = ok;
+            this.height = height;
+        }
     }
 }
